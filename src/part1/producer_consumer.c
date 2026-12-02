@@ -27,7 +27,7 @@ int nb_elements(int id, int nb_threads) {
   return nombreobjets / nb_threads + (id < nombreobjets % nb_threads ? 1 : 0);
 }
 
-// vient du syllabus
+// inspiré du syllabus
 void error(int err, char *msg) {
   fprintf(stderr,"%s a retourné %d, message d'erreur : %s\n",msg,err,strerror(errno));
   exit(EXIT_FAILURE);
@@ -113,7 +113,7 @@ int main(int argc, char *argv[]) {
 
   int err;
 
-  // Viens du cours
+  // inspiré du cours
   err=pthread_mutex_init(&mutex, NULL);
   if(err!=0) error(err,"pthread_mutex_init");
   err=sem_init(&empty, 0 , N); // buffer vide
@@ -121,7 +121,7 @@ int main(int argc, char *argv[]) {
   err=sem_init(&full, 0 , 0);  // buffer vide
   if(err!=0) error(err,"sem_init");
 
-  // viens du cours
+  // inspiré du cours
   pthread_t prod[nb_prod];
   pthread_t cons[nb_cons];
   int arg_prod[nb_prod];
