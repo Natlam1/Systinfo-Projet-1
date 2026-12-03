@@ -1,10 +1,11 @@
 
 #include <stdio.h>
-
-#include <string.h>
 #include <errno.h>
 #include <pthread.h>
 #include <semaphore.h>
+#include <string.h>
+
+
 #include <stdlib.h>
 
 
@@ -23,8 +24,13 @@ int nb_prod; // nb de producteurs
 int nb_cons; // nb de consommateurs
 
 //le nombre d'éléments que le thread id produit/consomme
-int nb_elements(int id, int nb_threads) {
-  return nombreobjets / nb_threads + (id < nombreobjets % nb_threads ? 1 : 0);
+int nombreelem(int id, int nb_threads) {
+  int partie = nombreobjets / nb_threads;   
+  int reste = nombreobjets % nb_threads;  
+  if (id < reste) {
+    return partie + 1;
+  }
+  return partie;
 }
 
 // inspiré du syllabus
@@ -68,7 +74,7 @@ void *producer(void *arg)
 {
   int id = *(int *) arg;
   int item = id; 
-  int n = nb_elements(id, nb_prod);
+  int n = nombreelem(id, nb_prod);
   for (int k = 0; k < n; k++)
   {
     item=produce(item);
@@ -86,7 +92,7 @@ void *consumer(void *arg)
 {
   int id = *(int *) arg;
   int item;
-  int n = nb_elements(id, nb_cons);
+  int n = nombreelem(id, nb_cons);
   for (int k = 0; k < n; k++)
   {
     sem_wait(&full);
