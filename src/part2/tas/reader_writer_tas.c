@@ -15,12 +15,12 @@
 // inspiré du cours
 /* Initialisation */
 //mutex pour protéger readcount et writecount
-my_lock_t mutex_readcount; // protège readcount
-my_lock_t mutex_writecount; // protège writecount
-my_lock_t z; // un seul reader en attente
+tas_lock_t mutex_readcount; // protège readcount
+tas_lock_t mutex_writecount; // protège writecount
+tas_lock_t z; // un seul reader en attente
 //les sémaphores pour gérer les accès à la base de ddonnées
-my_sem_t wsem;       // accès exclusif à la db
-my_sem_t rsem;       // pour bloquer des readers
+sem_tas_t wsem;       // accès exclusif à la db
+sem_tas_t rsem;       // pour bloquer des readers
 int readcount=0;
 int writecount=0;
 
@@ -67,28 +67,28 @@ void *writer(void *arg)
   {
     think_up_data();
 
-    my_lock(&mutex_writecount);
+    tas_lock(&mutex_writecount);
       // section critique - writecount
       writecount=writecount+1;
       if(writecount==1) {
         // premier writer arrive
-        my_sem_wait(&rsem);
+        sem_tas_wait(&rsem);
       }
-    my_unlock(&mutex_writecount);
+    tas_unlock(&mutex_writecount);
 
-    my_sem_wait(&wsem);
+    sem_tas_wait(&wsem);
       // section critique, un seul writer à la fois
       write_database();
-    my_sem_post(&wsem);
+    sem_tas_post(&wsem);
 
-    my_lock(&mutex_writecount);
+    tas_lock(&mutex_writecount);
       // section critique - writecount
       writecount=writecount-1;
       if(writecount==0) {
         // départ du dernier writer
-        my_sem_post(&rsem);
+        sem_tas_post(&rsem);
       }
-    my_unlock(&mutex_writecount);
+    tas_unlock(&mutex_writecount);
   }
   return(NULL);
 }
@@ -101,31 +101,31 @@ void *reader(void *arg)
   int n = nombreacces(nombrelectures, id, nombrelecteurs);
   for (int k = 0; k < n; k++)
   {
-    my_lock(&z);
+    tas_lock(&z);
     // exclusion mutuelle, un seul reader en attente sur rsem
-    my_sem_wait(&rsem);
+    sem_tas_wait(&rsem);
 
-    my_lock(&mutex_readcount);
+    tas_lock(&mutex_readcount);
       // exclusion mutuelle, readercount
       readcount=readcount+1;
       if (readcount==1) {
         // arrivée du premier reader
-        my_sem_wait(&wsem);
+        sem_tas_wait(&wsem);
       }
-    my_unlock(&mutex_readcount);
-    my_sem_post(&rsem);  // libération prochain reader/writer
-    my_unlock(&z);
+    tas_unlock(&mutex_readcount);
+    sem_tas_post(&rsem);  // libération prochain reader/writer
+    tas_unlock(&z);
 
     read_database();
 
-    my_lock(&mutex_readcount);
+    tas_lock(&mutex_readcount);
       // exclusion mutuelle, readcount
       readcount=readcount-1;
       if(readcount==0) {
         // départ du dernier reader
-        my_sem_post(&wsem);
+        sem_tas_post(&wsem);
       }
-    my_unlock(&mutex_readcount);
+    tas_unlock(&mutex_readcount);
     use_data_read();
   }
   return(NULL);
@@ -147,12 +147,12 @@ int main(int argc, char *argv[]) {
 
 
   // ici on initialeise les mutex  et les sémaphores
-  my_lock_init(&mutex_readcount);
-  my_lock_init(&mutex_writecount);
-  my_lock_init(&z);
+  tas_init(&mutex_readcount);
+  tas_init(&mutex_writecount);
+  tas_init(&z);
 
-  my_sem_init(&wsem, 1);
-  my_sem_init(&rsem, 1);
+  sem_tas_init(&wsem, 1);
+  sem_tas_init(&rsem, 1);
 
   // inspiré du cours
   pthread_t ecrivains[nombreecrivains];

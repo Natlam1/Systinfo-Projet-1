@@ -14,9 +14,9 @@
 
 //taille du buffer(inpirée dans le cours)
 #define N 8// places dans le buffer
-my_lock_t mutex;
-my_sem_t empty;
-my_sem_t full;
+tas_lock_t mutex;
+sem_tas_t empty;
+sem_tas_t full;
 int buffer[N];
 int remplir = 0;  // prochaine case à remplir
 int vider = 0; // prochaine case à vider
@@ -24,7 +24,7 @@ int nb_prod; // nb de producteurs
 int nb_cons; // nb de consommateurs
 
 //le nombre d'éléments que le thread id produit/consomme
-int nb_elements(int id, int nb_threads) {
+int nombreelem(int id, int nb_threads) {
   return nombreobjets / nb_threads + (id < nombreobjets % nb_threads ? 1 : 0);
 }
 
@@ -69,15 +69,15 @@ void *producer(void *arg)
 {
   int id = *(int *) arg;
   int item = id; 
-  int n = nb_elements(id, nb_prod);
+  int n = nombreelem(id, nb_prod);
   for (int k = 0; k < n; k++)
   {
     item=produce(item);
-    my_sem_wait(&empty);
-    my_lock(&mutex);
+    sem_tas_wait(&empty);
+    tas_lock(&mutex);
      insert_item(item);
-    my_unlock(&mutex);
-    my_sem_post(&full);
+    tas_unlock(&mutex);
+    sem_tas_post(&full);
   }
   return(NULL);
 }
@@ -87,14 +87,14 @@ void *consumer(void *arg)
 {
   int id = *(int *) arg;
   int item;
-  int n = nb_elements(id, nb_cons);
+  int n = nombreelem(id, nb_cons);
   for (int k = 0; k < n; k++)
   {
-    my_sem_wait(&full);
-    my_lock(&mutex);
+    sem_tas_wait(&full);
+    tas_lock(&mutex);
     item=remove_item();
-    my_unlock(&mutex);
-    my_sem_post(&empty);
+    tas_unlock(&mutex);
+    sem_tas_post(&empty);
     consume(item);
   }
   return(NULL);
@@ -115,9 +115,9 @@ int main(int argc, char *argv[]) {
   int err;
 
   // inspiré du cours
-  my_lock_init(&mutex);
-  my_sem_init(&empty, N); 
-  my_sem_init(&full, 0);
+  tas_init(&mutex);
+  sem_tas_init(&empty, N); 
+  sem_tas_init(&full, 0);
 
   // inspiré du cours
   pthread_t prod[nb_prod];

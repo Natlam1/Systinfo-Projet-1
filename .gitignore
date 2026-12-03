@@ -1,2 +1,8 @@
 results/
 *.zip
+src/part1/philosophes
+src/part1/producer_consumer
+src/part1/reader_writer
+src/part2/tas/*_tas
+src/part2/tatas/*_tatas
+src/part2/compare_lock_*
