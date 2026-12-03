@@ -8,7 +8,7 @@
 #include "tatas/tatas.h"
 
 #define TOTAL_SECTIONS 32768
-#define DUREE_SECTION 1000
+#define DUREE_SECTION 10000
 
 typedef struct {
     int nb_sections;
