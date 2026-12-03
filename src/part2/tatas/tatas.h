@@ -2,10 +2,10 @@
 #define TATAS_H
 
 typedef struct {
-    volatile int locked;
+    int locked;
 } tatas_lock_t;
 
-static inline int tatas_xchg(volatile int *addr, int val) {
+static inline int tatas_xchg(int *addr, int val) {
     __asm__ __volatile__(
         "xchgl %0, %1"
         : "+r"(val), "+m"(*addr)

@@ -2,7 +2,7 @@
 #define TAS_H
 
 typedef struct {
-    volatile int locked;
+    int locked;
 } tas_lock_t;
 
 static inline int tas_xchg(int *addr, int val) {
