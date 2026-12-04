@@ -30,6 +30,6 @@ mesurer() {
     rm -f "$OUT/temps.tmp"
 }
 
-#mesurer src/part2/tatas/philosophes_tatas       "$OUT/philosophes_tatas.csv"       0
+mesurer src/part2/tatas/philosophes_tatas       "$OUT/philosophes_tatas.csv"       0
 mesurer src/part2/tatas/producer_consumer_tatas "$OUT/producer_consumer_tatas.csv" 1
 mesurer src/part2/tatas/reader_writer_tatas     "$OUT/reader_writer_tatas.csv"     1

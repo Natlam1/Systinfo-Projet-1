@@ -6,3 +6,5 @@ src/part1/reader_writer
 src/part2/tas/*_tas
 src/part2/tatas/*_tatas
 src/part2/compare_lock_*
+src/part2/compare_lock
+feedback*.txt
