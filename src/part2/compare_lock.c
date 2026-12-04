@@ -1,5 +1,4 @@
 #define _POSIX_C_SOURCE 200809L
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <pthread.h>
@@ -10,17 +9,17 @@
 #define TOTAL_SECTIONS 32768
 #define DUREE_SECTION 10000
 
-typedef struct {
+typedef struct { // Structure pour les threads tas
     int nb_sections;
     tas_lock_t *verrou;
 } tas_args_t;
 
-typedef struct {
+typedef struct { // Structure pour les threads tatas
     int nb_sections;
     tatas_lock_t *verrou;
 } tatas_args_t;
 
-void *thread_tas(void *arg){
+void *thread_tas(void *arg){ //Fonction pour chaque thread tas
     tas_args_t *args = (tas_args_t *)arg;
 
     for (int i = 0; i < args->nb_sections; i++) {
@@ -32,7 +31,7 @@ void *thread_tas(void *arg){
     return NULL;
 }
 
-void *thread_tatas(void *arg) {
+void *thread_tatas(void *arg) { //Fonction pour chaque thread tatas
     tatas_args_t *args = (tatas_args_t *)arg;
 
     for (int i = 0; i < args->nb_sections; i++) {
@@ -45,10 +44,10 @@ void *thread_tatas(void *arg) {
     return NULL;
 }
 
-double mesurer(int n, int utiliser_tatas) {
+double mesurer(int n, int utiliser_tatas) { // Mesure le temps d'execution avec tas ou tatas
     pthread_t *threads = malloc(n * sizeof(pthread_t));
 
-    if (threads == NULL) {
+    if (threads == NULL) { //verifie l'allocation des threads
         perror("malloc");
         exit(EXIT_FAILURE);
     }
@@ -58,7 +57,7 @@ double mesurer(int n, int utiliser_tatas) {
     tas_lock_t verrou_tas;
     tatas_lock_t verrou_tatas;
 
-    if (utiliser_tatas) {
+    if (utiliser_tatas) { //initialise le verrou utilise
         tatas_init(&verrou_tatas);
     } else {
         tas_init(&verrou_tas);
@@ -66,16 +65,16 @@ double mesurer(int n, int utiliser_tatas) {
 
     int sections = TOTAL_SECTIONS / n;
 
-    tas_args_t args_tas = {
+    tas_args_t args_tas = { // prepare les arguments tas
         .nb_sections = sections,
         .verrou = &verrou_tas
     };
 
-    tatas_args_t args_tatas = {
+    tatas_args_t args_tatas = { //prepare les arguments tatas
         .nb_sections = sections,
         .verrou = &verrou_tatas
     };
-    clock_gettime(CLOCK_MONOTONIC, &debut);
+    clock_gettime(CLOCK_MONOTONIC, &debut); //debut de l'enregistrement
 
     for (int i = 0; i < n; i++) {
         int resultat;
@@ -90,7 +89,7 @@ double mesurer(int n, int utiliser_tatas) {
             );
         }
 
-        if (resultat != 0) {
+        if (resultat != 0) { //verifie que le thread a bien ete cree
             fprintf(stderr, "Erreur pthread_create\n");
             exit(EXIT_FAILURE);
         }
@@ -103,7 +102,7 @@ double mesurer(int n, int utiliser_tatas) {
         }
     }
 
-    clock_gettime(CLOCK_MONOTONIC, &fin);
+    clock_gettime(CLOCK_MONOTONIC, &fin); // fin de l'enregistrement
 
     if (utiliser_tatas) {
         tatas_destroy(&verrou_tatas);

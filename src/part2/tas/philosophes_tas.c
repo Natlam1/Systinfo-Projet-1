@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <pthread.h>
-
 #include "tas.h"
 
 #define NB_CYCLES 1000000
@@ -12,12 +11,14 @@ typedef struct {
     tas_lock_t *fourchettes;
 } philosophe_t;
 
-void *philosopher(void *arg) {
+void *philosopher(void *arg) { // Fct executee par chaque thread
     philosophe_t *p = arg;
 
+    //Numero de la fourchette a gauche et a droite
     int g = p->id;
     int d = (p->id + 1) % p->n;
 
+    //On prend toujours la fourchette avec le + petit nb en 1er
     int prem = g < d ? g : d;
     int deux = g < d ? d : g;
 
@@ -46,7 +47,7 @@ int main(int argc, char *argv[]){
     pthread_t *threads = malloc(n * sizeof(pthread_t));
     tas_lock_t *fourchettes = malloc(n * sizeof(tas_lock_t));
     philosophe_t *philosophes = malloc(n * sizeof(philosophe_t));
-    if (threads == NULL || fourchettes == NULL || philosophes == NULL) {
+    if (threads == NULL || fourchettes == NULL || philosophes == NULL) { // Verifie les allocs
         free(threads);
         free(fourchettes);
         free(philosophes);
@@ -56,7 +57,7 @@ int main(int argc, char *argv[]){
         tas_init(&fourchettes[i]);
     }
 
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) { // Initialise les infos et cree les threads
         philosophes[i].id = i;
         philosophes[i].n = n;
         philosophes[i].fourchettes = fourchettes;

@@ -6,6 +6,7 @@ cd "$(dirname "$0")/../.."
 
 PROGRAM="./src/part2/compare_lock"
 
+#Verifie la compilation du programme
 if [ ! -x "$PROGRAM" ]; then
     echo "Erreur : compile d'abord avec make."
     exit 1
@@ -19,6 +20,7 @@ FICHIER_TATAS="results/compare_lock_tatas.csv"
 echo "threads,mesure,temps" > "$FICHIER_TAS"
 echo "threads,mesure,temps" > "$FICHIER_TATAS"
 
+#On repete avec different nombre de threads
 for n in 1 2 4 8 16 32
 do
     echo "Test avec $n threads..."

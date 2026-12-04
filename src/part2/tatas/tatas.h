@@ -25,7 +25,7 @@ static inline void tatas_destroy(tatas_lock_t *l) {
 
 static inline void tatas_lock(tatas_lock_t *l) {
     while (tatas_xchg(&l->locked, 1) != 0) {
-        while (l->locked) {
+        while (l->locked) { // Attend que le verrou soit libre avant de reessayer
         }
     }
 }
