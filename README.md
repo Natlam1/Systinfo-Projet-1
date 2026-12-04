@@ -1,5 +1,5 @@
 LINFO1252 - Projet 1 : programmation multithreadée
-projet réalisé par Nathan Barbieri et Max Mislav Radovic
+projet réalisé par Nathan Barbieri (06632401) et Max Mislav Radovic(67402400)
 
 
 pour Compiler faites:
